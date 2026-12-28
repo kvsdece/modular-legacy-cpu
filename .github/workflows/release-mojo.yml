@@ -49,7 +49,7 @@ jobs:
 
           package_dir="mojo-linux-x86_64"
           mkdir -p "$package_dir"
-          cp -L "$binary" "$package_dir/mojo"
+          cp -L "$binary" "$package_dir/mojo.bin"
           cp -aL "$runfiles" "$package_dir/mojo.runfiles"
           if [[ -f "${binary}.runfiles_manifest" ]]; then
             cp "${binary}.runfiles_manifest" "$package_dir/mojo.runfiles_manifest"
@@ -64,6 +64,24 @@ jobs:
 
           See LICENSE and Licenses/ for license and third-party notices.
           EOF
+
+          cat > "$package_dir/mojo" <<'EOF'
+          #!/usr/bin/env bash
+          set -euo pipefail
+          package_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+          export RUNFILES_DIR="$package_dir/mojo.runfiles"
+          if [[ -f "$package_dir/mojo.runfiles_manifest" ]]; then
+            export RUNFILES_MANIFEST_FILE="$package_dir/mojo.runfiles_manifest"
+          fi
+          while IFS= read -r library_dir; do
+            if [[ -n "$library_dir" ]]; then
+              LD_LIBRARY_PATH="${LD_LIBRARY_PATH:+$LD_LIBRARY_PATH:}$library_dir"
+            fi
+          done < <(find -L "$RUNFILES_DIR" -type f \( -name '*.so' -o -name '*.so.*' \) -printf '%h\n' | sort -u)
+          export LD_LIBRARY_PATH
+          exec "$package_dir/mojo.bin" "$@"
+          EOF
+          chmod +x "$package_dir/mojo"
 
           "$package_dir/mojo" --version
           tar -czf "${package_dir}.tar.gz" "$package_dir"
