@@ -35,16 +35,17 @@ jobs:
       - name: Package and verify Mojo
         id: package
         run: |
-          mapfile -t outputs < <(./bazelw cquery --output=files //Mojo:mojo)
-          if [[ "${#outputs[@]}" -ne 1 ]]; then
-            echo "Expected one compiler output, found ${#outputs[@]}." >&2
+          binary="bazel-bin/Mojo/tools/mojo/mojo-full"
+          if [[ ! -x "$binary" ]]; then
+            echo "Built Mojo executable not found at $binary." >&2
             exit 1
           fi
 
-          binary="${outputs[0]}"
           runfiles="${binary}.runfiles"
-          test -x "$binary"
-          test -d "$runfiles"
+          if [[ ! -d "$runfiles" ]]; then
+            echo "Mojo runfiles directory not found at $runfiles." >&2
+            exit 1
+          fi
 
           package_dir="mojo-linux-x86_64"
           mkdir -p "$package_dir"
