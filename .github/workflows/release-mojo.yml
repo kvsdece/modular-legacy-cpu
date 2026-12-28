@@ -30,7 +30,7 @@ jobs:
           ref: ${{ inputs.release_tag || github.ref }}
 
       - name: Build Mojo
-        run: ./bazelw build //Mojo:mojo
+        run: ./bazelw build --build_runfile_links //Mojo:mojo
 
       - name: Package and verify Mojo
         id: package
