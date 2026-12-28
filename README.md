@@ -18,12 +18,7 @@ Modular nem uma promessa de compatibilidade ou estabilidade.
 
 ## Builds e releases
 
-Consulte [Actions](https://github.com/kvsdece/modular-legacy-cpu/actions) para
-acompanhar builds e [Releases](https://github.com/kvsdece/modular-legacy-cpu/releases)
-para verificar se há binários disponíveis. Na consulta de 28 de dezembro de
-2026, a release `v1.0` não tinha arquivos anexados e a execução observada do
-workflow de release falhou durante o empacotamento; portanto, não há binário
-publicado confirmado nesse momento.
+Para acompanhar Builds e Releases verifique regularmente [aqui](https://github.com/kvsdece/modular-legacy-cpu/releases) se há binários disponíveis. Utilizo regularmente as versões mais atualizadas para estudo.
 
 Para aprender a linguagem, consulte o
 [guia oficial de início rápido do Mojo](https://mojolang.org/docs/manual/quickstart/).
