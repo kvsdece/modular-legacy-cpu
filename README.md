@@ -1,5 +1,38 @@
 <!-- rumdl-disable-file MD033 MD041 MD075 -->
 
+# Mojo em CPUs legadas
+
+Este fork experimental investiga se é possível compilar e executar o compilador
+**Mojo** em CPUs x86-64 antigas sem AVX2, com foco no AMD E-350. O objetivo é
+estudar a linguagem em hardware legado; não é uma distribuição oficial da
+Modular nem uma promessa de compatibilidade ou estabilidade.
+
+## Escopo e limitações
+
+- O foco é a linguagem Mojo. Este fork não promete suporte ao MAX ou a todos os
+  componentes do repositório original.
+- Builds e binários podem apresentar instabilidade, falhas ou incompatibilidades
+  com instruções e recursos específicos do processador.
+- O fato de um binário iniciar ou funcionar em um teste não garante que todos os
+  programas Mojo funcionarão corretamente.
+
+## Builds e releases
+
+Consulte [Actions](https://github.com/kvsdece/modular-legacy-cpu/actions) para
+acompanhar builds e [Releases](https://github.com/kvsdece/modular-legacy-cpu/releases)
+para verificar se há binários disponíveis. Na consulta de 28 de dezembro de
+2026, a release `v1.0` não tinha arquivos anexados e a execução observada do
+workflow de release falhou durante o empacotamento; portanto, não há binário
+publicado confirmado nesse momento.
+
+Para aprender a linguagem, consulte o
+[guia oficial de início rápido do Mojo](https://mojolang.org/docs/manual/quickstart/).
+
+<details>
+<summary>README original do repositório Modular</summary>
+
+<!-- rumdl-disable-file MD033 MD041 MD075 -->
+
 <div align="center">
     <img src="https://modular-assets.s3.us-east-1.amazonaws.com/images/modular-banner-github.png">
 
@@ -113,3 +146,5 @@ There are a lot of great ways to get involved! Check out the
 
 <!-- Community & Events links -->
 [community]: https://www.modular.com/open-source/community
+
+</details>
