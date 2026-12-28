@@ -4,13 +4,19 @@ on:
   push:
     tags:
       - "v*"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing v* tag to build and publish
+        required: true
+        type: string
 
 permissions:
   contents: write
 
 jobs:
   build-and-release:
-    runs-on: large-oss-linux
+    runs-on: ubuntu-latest
     timeout-minutes: 180
 
     defaults:
@@ -20,6 +26,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+        with:
+          ref: ${{ inputs.release_tag || github.ref }}
 
       - name: Build Mojo
         run: ./bazelw build //Mojo:mojo
@@ -64,8 +72,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           ASSET: ${{ steps.package.outputs.asset }}
+          RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
         run: |
-          tag="${GITHUB_REF_NAME}"
+          tag="$RELEASE_TAG"
+          if [[ "$tag" != v* ]]; then
+            echo "Release tag must start with v: $tag" >&2
+            exit 1
+          fi
           if gh release view "$tag" >/dev/null 2>&1; then
             gh release upload "$tag" "$ASSET" --clobber
           else
