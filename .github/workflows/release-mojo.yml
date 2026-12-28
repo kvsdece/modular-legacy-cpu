@@ -1,0 +1,75 @@
+name: Release Mojo binary
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: large-oss-linux
+    timeout-minutes: 180
+
+    defaults:
+      run:
+        shell: bash
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd
+
+      - name: Build Mojo
+        run: ./bazelw build //Mojo:mojo
+
+      - name: Package and verify Mojo
+        id: package
+        run: |
+          mapfile -t outputs < <(./bazelw cquery --output=files //Mojo:mojo)
+          if [[ "${#outputs[@]}" -ne 1 ]]; then
+            echo "Expected one compiler output, found ${#outputs[@]}." >&2
+            exit 1
+          fi
+
+          binary="${outputs[0]}"
+          runfiles="${binary}.runfiles"
+          test -x "$binary"
+          test -d "$runfiles"
+
+          package_dir="mojo-linux-x86_64"
+          mkdir -p "$package_dir"
+          cp -L "$binary" "$package_dir/mojo"
+          cp -aL "$runfiles" "$package_dir/mojo.runfiles"
+          if [[ -f "${binary}.runfiles_manifest" ]]; then
+            cp "${binary}.runfiles_manifest" "$package_dir/mojo.runfiles_manifest"
+          fi
+          cp LICENSE "$package_dir/"
+          cp -a Licenses "$package_dir/"
+          cat > "$package_dir/README.txt" <<'EOF'
+          Mojo compiler for Linux x86_64.
+
+          Keep the mojo.runfiles directory beside the mojo executable.
+          Run the compiler with: ./mojo --version
+
+          See LICENSE and Licenses/ for license and third-party notices.
+          EOF
+
+          "$package_dir/mojo" --version
+          tar -czf "${package_dir}.tar.gz" "$package_dir"
+          echo "asset=${package_dir}.tar.gz" >> "$GITHUB_OUTPUT"
+
+      - name: Publish release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ASSET: ${{ steps.package.outputs.asset }}
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$ASSET" --clobber
+          else
+            gh release create "$tag" "$ASSET" \
+              --title "$tag" \
+              --generate-notes
+          fi
